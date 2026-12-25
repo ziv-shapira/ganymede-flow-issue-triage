@@ -1,0 +1,15 @@
+# Copy to .ganymede/triage.toml to use another provider, here OpenRouter. In the workflow, also set
+#   model-key: ${{ secrets.OPENROUTER_API_KEY }}
+#   model-key-env: OPENROUTER_API_KEY
+[providers.openrouter]
+kind = "openai"
+key_env = "OPENROUTER_API_KEY"
+base_url = "https://openrouter.ai/api/v1"
+
+[models]
+default = "openrouter:anthropic/claude-haiku-5.5"
+
+# The cost limit needs a price: USD per million tokens. Check the current one.
+[prices."openrouter:anthropic/claude-haiku-5.5"]
+input = 0.50
+output = 2.50

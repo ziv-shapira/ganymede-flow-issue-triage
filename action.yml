@@ -1,0 +1,73 @@
+name: ganymede-flow issue triage
+description: Labels new issues, spots likely duplicates and asks for missing details. The model holds no token, no tools and cannot write its own comment.
+branding: { icon: tag, color: blue }
+
+inputs:
+  model-key:
+    description: The model provider's API key. Use one with a spending limit.
+    required: true
+  model-key-env:
+    description: The variable your .ganymede/triage.toml reads the key from. Only needed for a provider other than Anthropic.
+    default: ANTHROPIC_API_KEY
+  model:
+    description: A model id instead of the default.
+    default: ""
+  daily-limit:
+    description: The most issues to triage in any 24 hours.
+    default: "50"
+  author-limit:
+    description: The most issues by one person to triage in any 24 hours.
+    default: "5"
+  dry-run:
+    description: Set to true to show the result in the run's summary and change nothing.
+    default: "false"
+  credit:
+    description: Set to false to leave the "How it works" link out of comments.
+    default: "true"
+  issue:
+    description: The issue's number. By default, the issue that started the workflow.
+    default: ${{ github.event.issue.number }}
+  github-token:
+    description: Needs contents read and issues write.
+    default: ${{ github.token }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v7
+      with:
+        python-version: "3.12"
+
+    - name: Install
+      shell: bash
+      run: python -m pip install --quiet --disable-pip-version-check "$GITHUB_ACTION_PATH"
+
+    # Inputs reach the commands as environment variables, never as text pasted into the script.
+    # `python -I` keeps the workspace's own files from being imported.
+    - name: Read the issue (GitHub token, no model key)
+      id: prepare
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+        ISSUE: ${{ inputs.issue }}
+        DAILY: ${{ inputs.daily-limit }}
+        AUTHOR: ${{ inputs.author-limit }}
+      run: python -I -m ganymede_triage prepare --work "$RUNNER_TEMP/ganymede-triage" --issue "$ISSUE" --daily-limit "$DAILY" --author-limit "$AUTHOR"
+
+    - name: Ask the model (model key, no GitHub token)
+      if: steps.prepare.outputs.proceed == 'true'
+      shell: bash
+      env:
+        TRIAGE_MODEL_KEY: ${{ inputs.model-key }}
+        TRIAGE_MODEL_KEY_ENV: ${{ inputs.model-key-env }}
+        MODEL: ${{ inputs.model }}
+      run: python -I -m ganymede_triage decide --work "$RUNNER_TEMP/ganymede-triage" --model "$MODEL"
+
+    - name: Add labels and comment (GitHub token, no model key)
+      if: steps.prepare.outputs.proceed == 'true'
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+        DRY_RUN: ${{ inputs.dry-run }}
+        CREDIT: ${{ inputs.credit }}
+      run: python -I -m ganymede_triage post --work "$RUNNER_TEMP/ganymede-triage" --dry-run "$DRY_RUN" --credit "$CREDIT"

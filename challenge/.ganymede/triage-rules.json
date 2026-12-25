@@ -1,0 +1,11 @@
+{
+  "labels": [
+    {"name": "bug", "when": "Something in the project does not work as it should."},
+    {"name": "question", "when": "The reporter asks how to do something."},
+    {"name": "documentation", "when": "The documentation is missing, wrong or unclear."}
+  ],
+  "questions": [
+    {"kinds": ["bug"], "ask": "Which version are you using?"},
+    {"kinds": ["bug"], "ask": "What steps make it happen?"}
+  ]
+}

@@ -1,0 +1,19 @@
+# Save as .github/workflows/issue-triage.yml
+name: issue triage
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: ziv-shapira/ganymede-flow-issue-triage@v0.1.0
+        with:
+          model-key: ${{ secrets.ANTHROPIC_API_KEY }}
+          dry-run: true        # delete this line when you are happy with the results
