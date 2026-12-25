@@ -138,6 +138,27 @@ attacker and checks that none of its words get out.
 [ms]: https://microsoft.com/en-us/security/blog/2026/06/05/securing-ci-cd-in-agentic-world-claude-code-github-action-case
 [gitlost]: https://www.scworld.com/news/gitlost-prompt-injection-leaks-private-repos-via-github-agentic-workflows
 
+## Build your own
+
+Want a workflow like this for something else? With [Claude Code](https://claude.com/claude-code) and the ganymede-flow
+plugin, you say what you want in plain words. Before anything is built, you see what it can cost, what it can reach and
+when it will ask you.
+
+![In Claude Code, someone installs the ganymede-flow plugin and asks for a workflow that labels new GitHub issues. Claude shows what it can cost, that it can reach only api.github.com, and that it asks before adding a label. After a yes, it writes the project, reads a real issue, passes three tests, and stops for approval before adding the label.](docs/start.svg)
+
+<sub>This builds a simpler flow than the bot above: it picks one label and asks a person first. The conversation is an
+illustration and the label is a scripted answer; the `gmd` output is real.</sub>
+
+Open Claude Code in an empty folder and type these, one at a time:
+
+```
+/plugin install ganymede-flow --marketplace ziv-shapira/ganymede-flow
+```
+
+```
+/ganymede-flow:new-project
+```
+
 ## Good to know
 
 - How often it picks the right label hasn't been measured yet, which is why the setup starts with `dry-run`.

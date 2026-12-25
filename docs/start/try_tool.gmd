@@ -1,0 +1,2 @@
+import "tools.gmd"
+flow try_tool() -> Text grants triage_authority { return text.slice(github.issue("ziv-shapira/ganymede-flow", 42), 0, 51) }

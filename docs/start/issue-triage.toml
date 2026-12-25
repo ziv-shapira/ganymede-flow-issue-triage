@@ -1,0 +1,36 @@
+[project]
+name = "issue-triage"
+purpose = "Label new GitHub issues. The issues are written by strangers, so nothing in them is trusted."
+
+[budget]
+calls = 4
+time = "10min"
+cost = "$0.10"
+
+[[tool]]
+name = "github.issue"
+params = "repo: Text, number: Int"
+returns = "Text"
+needs = ["net"]
+idempotent = true
+description = "The title and text of one issue."
+
+[[tool]]
+name = "github.add_label"
+params = "repo: Text, number: Int, label: Text"
+returns = "Unit"
+needs = ["net"]
+description = "Adds a label to an issue."
+
+[[flow]]
+name = "pick_label"
+params = "issue: Text"
+returns = "Text"
+steps = "Choose one label for the issue from a fixed list."
+
+[[flow]]
+name = "triage"
+params = "repo: Text, number: Int"
+returns = "Text"
+steps = "Read the issue, choose a label, have a person approve it, add it and return it."
+authority = ['net("api.github.com")']
