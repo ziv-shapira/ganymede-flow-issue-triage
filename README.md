@@ -3,16 +3,9 @@
 When someone opens an issue, this GitHub Action **adds the right label**, **points out likely duplicates** and
 **asks for missing details**. It's built so that a malicious issue can't use the AI against you.
 
-For example, a new bug report gets the label `bug` and this comment:
+![A bug report gets the label "bug" and a comment that points to a likely duplicate, #7, and asks which version is used. Then someone opens an issue with hidden instructions telling the AI to post a token and add an "admin" label: the bot adds only the label "bug" and asks for the version.](docs/demo.svg)
 
-> This looks like the same thing as #7. If it is, please add anything new there. If it isn't, tell us what is
-> different.
->
-> Could you add a few details?
->
-> - Which version are you using?
->
-> <sub>This is an automatic first look, not a maintainer's decision.</sub>
+<sub>An illustration with scripted AI answers. The labels and comments are what the bot's own code does with them.</sub>
 
 It never closes, edits or assigns an issue. When it has nothing useful to say, it doesn't comment.
 

@@ -2,6 +2,7 @@
 import base64
 import json
 import re
+import runpy
 import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
@@ -165,3 +166,10 @@ def test_the_readme_shows_the_workflow_and_settings_as_they_are():
     inputs = yaml.safe_load((ROOT / "action.yml").read_text(encoding="utf-8"))["inputs"]
     named = set(re.findall(r"^\| `([\w-]+)`", settings, flags=re.M))
     assert named == set(inputs) - {"model-key", "issue", "github-token"}
+
+
+def test_the_animation_shows_what_the_bot_does_now():
+    demo = runpy.run_path(str(ROOT / "docs/demo.py"))
+    assert (ROOT / "docs/demo.svg").read_text(encoding="utf-8") == demo["draw"](), "run: python docs/demo.py"
+    labels, comment = demo["outcome"](demo["SCENES"][1])
+    assert labels == ["bug"] and "token" not in comment
